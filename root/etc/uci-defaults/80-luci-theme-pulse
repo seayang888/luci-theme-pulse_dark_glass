@@ -1,0 +1,26 @@
+#!/bin/sh
+# 首次启动 / 安装时注册 Pulse 主题
+[ -n "${IPKG_INSTROOT}" ] && exit 0
+
+# 本主题只提供 ucode 模板，需要 LuCI >= 23.05
+[ -d /usr/share/ucode/luci/template ] || exit 0
+
+[ -e /etc/config/luci ] || touch /etc/config/luci
+
+uci -q batch <<-EOT >/dev/null 2>&1
+	set luci.themes.Pulse='/luci-static/pulse'
+	commit luci
+EOT
+
+# 只在当前还没启用本主题时切过去，避免覆盖用户已经选好的主题
+case "$(uci -q get luci.main.mediaurlbase)" in
+	/luci-static/pulse) ;;
+	*)
+		uci -q set luci.main.mediaurlbase='/luci-static/pulse'
+		uci -q commit luci
+		;;
+esac
+
+rm -f /tmp/luci-indexcache* 2>/dev/null
+
+exit 0

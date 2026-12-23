@@ -1,0 +1,95 @@
+# luci-theme-pulse_dark_glass
+
+> OpenWrt / ImmortalWrt 的 LuCI 换肤主题：**暗夜玻璃 / Dark Glass**。
+> 明亮海面照片做全屏底图，内容做成一块块深色磨砂玻璃卡，侧栏激活项是一枚白色胶囊，强调色是薄荷绿 `#3ee2b4`。
+>
+> 纯前端皮肤，`Architecture: all`，x86 / ARM / MIPS 通用；不依赖任何外部 CDN、不联网加载字体图标。
+
+![dashboard](docs/dashboard.png)
+
+## 特性
+
+- **玻璃拟态**：每块内容都是独立玻璃卡（`backdrop-filter: blur() saturate()`），不是整页一层薄雾，背景照片能真实透出来
+- **白色胶囊激活态**：侧栏当前页是白底深字胶囊，并高亮所属分组
+- **分组标题「组名 - 当前页」**：如「状态 - 概览」「网络 - 路由」，位置信息只出现在侧栏，页面内不再重复大标题
+- **统一线性图标集**：46 枚 24×24 SVG（base64 + mask 上色），替换原生 emoji 图标，激活态自动反色
+- **控件入板**：裸压背景的说明文字、筛选控件行、页签条、页脚都收进小玻璃板；表格整行宽铺满
+- **按钮主次分明**：主操作为实心薄荷绿，次要操作（启动 / 重启 / 停止等）为描边样式
+- **表单两列**：宽屏下 `.cbi-value` 自动两列，但带表格 / 小标题 / 文本域的行保持整行宽，避免表格被压成竖排
+- **移动端**：窄屏单列、侧栏抽屉化，接口列表不横向溢出
+
+## 安装
+
+OpenWrt 25.x / ImmortalWrt 25.x（apk）：
+
+```sh
+apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.32-r1.apk
+```
+
+23.05 / 24.10（opkg）：
+
+```sh
+opkg install /tmp/luci-theme-pulse_1.1.32-r1_all.ipk
+```
+
+装完到「系统 → 语言和界面 → 设计」选 **Pulse**，或直接：
+
+```sh
+uci set luci.main.mediaurlbase='/luci-static/pulse'; uci commit luci
+```
+
+> 本包**不带** `provides: luci-theme`，可与系统自带主题共存，随时切回。
+
+## 换背景图
+
+背景是包里的静态资源：`/www/luci-static/pulse/bg.webp`（2048×1152，约 190 KB）。
+换图直接覆盖即可，不用重装包：
+
+```sh
+cp 你的图.webp /www/luci-static/pulse/bg.webp
+```
+
+建议 16:9、明亮通透的照片（晴空 + 海面效果最好）。背景偏亮时把 `src/pulse.css` 里 `--pl-card` / `--pl-glass` 的不透明度调高一点即可。
+
+## 构建
+
+```sh
+python3 tools/build.py      # src/cascade-base.css + src/pulse.css -> htdocs/.../cascade.css，并出 ipk
+sudo ./tools/build_apk.sh   # 出 25.x 用的 apk（apk-tools 3 ADB 格式）
+python3 tools/genicons.py   # 重新生成图标 CSS 段（改 ICONS 字典后必须跑，写入 src/pulse.css 的 @@ICONS_START@@..@@ICONS_END@@）
+```
+
+- `src/cascade-base.css`：取自 openwrt/luci master 的 bootstrap `cascade.css`，不改
+- `src/pulse.css`：本主题全部皮肤，改色 / 间距 / 字号只动这里
+- `src/pulse.css` 末尾的 `@@ICONS_START@@ … @@ICONS_END@@` 段由 `genicons.py` 生成，不要手改
+- `htdocs/luci-static/pulse/pulse-dom.js`：DOM 归一化脚本，把裸块、表格、控件行、说明文字归并成玻璃卡（`MutationObserver` 监听动态渲染）
+- `htdocs/luci-static/resources/menu-pulse.js`：侧栏菜单渲染器（由 bootstrap 的 `menu-bootstrap.js` 派生，Apache-2.0），含 emoji → 图标 key 映射
+- 模板 `ucode/luci/template/themes/pulse/*.ut`：改写自官方 bootstrap，保留 LuCI 依赖的 DOM id（`#topmenu` / `#indicators` / `#maincontent` / `#tabmenu`）
+
+## 目录结构
+
+```
+src/        cascade-base.css + pulse.css（皮肤源文件）
+htdocs/     主题静态资源（cascade.css 产物、pulse-dom.js、bg.webp、logo.svg）
+ucode/      LuCI 模板（header / footer / sysauth）
+tools/      build.py、build_apk.sh、genicons.py
+docs/       README 用截图
+```
+
+## 版本
+
+| 版本 | 变更 |
+| --- | --- |
+| 1.0.x | 暗夜玻璃雏形：磨砂卡片、白色胶囊侧栏、玻璃登录页；底图从纯 CSS 渐变演进到高清海浪照片 |
+| 1.1.0 | 覆盖 LuCI 的 `--text-color-*` / `--background-color-*` 变量，解决新版 cascade 下标题、表格文字发黑 |
+| 1.1.15–1.1.25 | 侧栏分组标题「组名 - 当前页」、表格行垂直居中、卡内表格铺满、下拉框完整显示 |
+| 1.1.26 | 裸压背景的控件行 / 说明文字收进小玻璃板；文件管理器白条修成深玻璃；补 `net` 图标 |
+| 1.1.27–1.1.28 | 侧栏 emoji 全部替换为统一线性图标集（46 枚） |
+| 1.1.29 | 文件管理器表格 `width:400px` 写死修掉，表格铺满；DHCP 页两列布局不再压坏表格 |
+| 1.1.30 | 启动项按钮主次分层（实心 / 描边）；页脚成玻璃胶囊；计划任务文本域独立成字段 |
+| 1.1.31 | 页面顶部页签条（系统日志 / 文件管理器）统一成深玻璃条 + 白胶囊 |
+| 1.1.32 | 侧栏字号整体 +0.5px（分组 14.5 / 一级 14 / 二级 13.5），长菜单名不截断 |
+
+## 许可
+
+Apache-2.0（沿用 openwrt/luci 的 bootstrap 资源许可）。

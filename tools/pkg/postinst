@@ -1,0 +1,14 @@
+#!/bin/sh
+[ -n "${IPKG_INSTROOT}" ] && exit 0
+
+# 用 sh 显式调用，不依赖文件的可执行位（apk 按文件系统权限入包，exec 位易丢）
+if [ -f /etc/uci-defaults/80-luci-theme-pulse ]; then
+	sh /etc/uci-defaults/80-luci-theme-pulse
+fi
+
+echo "  luci-theme-pulse: luci.themes.Pulse=$(uci -q get luci.themes.Pulse || echo 未注册)"
+
+/etc/init.d/uhttpd reload >/dev/null 2>&1
+/etc/init.d/nginx reload >/dev/null 2>&1
+
+exit 0

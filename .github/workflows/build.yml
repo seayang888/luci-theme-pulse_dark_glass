@@ -1,0 +1,112 @@
+name: build
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  ipk:
+    name: build ipk (no SDK)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build package
+        run: python3 tools/build.py
+
+      - name: Verify ipk format
+        run: |
+          f=$(ls dist/*.ipk)
+          echo "checking $f"
+          head -c2 "$f" | od -An -tx1 | tr -d ' \n' | grep -qx '1f8b' \
+            || { echo "::error::ipk 不是 gzip 外壳（opkg 会报 Malformed package file）"; exit 1; }
+          for m in ./debian-binary ./data.tar.gz ./control.tar.gz; do
+            tar tzf "$f" | grep -qx "$m" || { echo "::error::缺少外层成员 $m"; exit 1; }
+          done
+          [ "$(tar xzf "$f" -O ./debian-binary)" = "2.0" ] \
+            || { echo "::error::debian-binary 内容应为 2.0"; exit 1; }
+          tar xzf "$f" -O ./control.tar.gz | tar tzf - | grep -qx './control' \
+            || { echo "::error::control.tar.gz 里没有 ./control"; exit 1; }
+
+      - name: Check generated CSS is up to date
+        run: |
+          if ! git diff --quiet -- htdocs/luci-static/cream/cascade.css; then
+            echo "::error::cascade.css 与 src/ 不一致，请本地运行 tools/build.py 后提交"
+            git --no-pager diff --stat -- htdocs/luci-static/cream/cascade.css
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: luci-theme-cream-ipk
+          path: dist/*.ipk
+          if-no-files-found: error
+
+  apk:
+    name: build apk (OpenWrt 25.12+)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build package
+        run: sudo ./tools/build_apk.sh
+
+      - name: Verify apk format
+        run: |
+          f=$(ls dist/*.apk)
+          echo "checking $f"
+          # apk-tools 3 的 ADB 容器，魔数 "ADB"。不是 gzip/tar，改后缀也装不上
+          head -c3 "$f" | grep -qx 'ADB' \
+            || { echo "::error::不是 ADB 格式的 .apk（apk add 会报 file format not supported）"; exit 1; }
+
+          # 用同一份 apk.static 把包回读一遍。注意：脚本正文和文件内容在 ADB 里是
+          # 压缩过的，直接 grep 包文件什么都搜不到，必须走 adbdump。
+          d=$(.cache/apk.static adbdump "$f")
+          echo "$d" | grep -q "name: luci-theme-cream" \
+            || { echo "::error::元数据里没有包名"; exit 1; }
+          echo "$d" | grep -q "post-install:" \
+            || { echo "::error::缺少 post-install 脚本，装完不会自动启用主题"; exit 1; }
+          echo "$d" | grep -q "www/luci-static/cream" \
+            || { echo "::error::包内没有 /www/luci-static/cream"; exit 1; }
+          echo "$d" | grep -q "cascade.css" \
+            || { echo "::error::包内没有 cascade.css"; exit 1; }
+          echo "$d" | grep -q "usr/share/ucode/luci/template/themes/cream" \
+            || { echo "::error::模板路径不对，装完会 THEME FALLBACK"; exit 1; }
+          echo "$d" | grep -q "header.ut" \
+            || { echo "::error::包内没有 header.ut"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: luci-theme-cream-apk
+          path: dist/*.apk
+          if-no-files-found: error
+
+  release:
+    name: attach packages to release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [ipk, apk]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: luci-theme-cream-ipk
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: luci-theme-cream-apk
+          path: dist
+      - name: Add version-less aliases
+        run: |
+          cp dist/luci-theme-cream_*_all.ipk dist/luci-theme-cream_all.ipk
+          cp dist/luci-theme-cream-*-r1.apk dist/luci-theme-cream.apk
+          ls -l dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.ipk
+            dist/*.apk
