@@ -4625,3 +4625,55 @@ footer.pulse-footer,
 	color: #10232b !important;
 	font-weight: 700;
 }
+
+/* ===== 1.1.33 ===== */
+
+/* 保存并应用 / 强制应用 这种「按钮型下拉」：
+   深色胶囊背景与薄荷色文字只该出现在展开的选项列表里，
+   收起来时它就是个普通按钮，文字不能被裁、下拉箭头别压字 */
+.cbi-dropdown > ul {
+	background: transparent !important;
+	border-radius: 0 !important;
+}
+.cbi-dropdown[open] > ul,
+.cbi-dropdown.cbi-dropdown-open > ul,
+.cbi-dropdown > ul.dropdown {
+	background: rgba(10, 24, 30, .96) !important;
+	border-radius: 12px !important;
+}
+
+.cbi-dropdown.btn > ul,
+.cbi-dropdown.cbi-button > ul {
+	margin: 0 !important;
+	flex: 1 1 auto;
+	align-items: center;
+	overflow: hidden;
+}
+
+.cbi-dropdown.btn > ul > li,
+.cbi-dropdown.cbi-button > ul > li {
+	padding: 0 !important;
+	color: inherit !important;
+	font-weight: inherit !important;
+	text-align: left;
+	justify-content: flex-start;
+}
+.cbi-dropdown.btn > ul > li[selected],
+.cbi-dropdown.cbi-button > ul > li[selected] {
+	color: inherit !important;
+	background: none !important;
+}
+
+.cbi-dropdown.btn > .open,
+.cbi-dropdown.cbi-button > .open {
+	padding: 0 0 0 10px !important;
+	margin-left: 8px !important;
+	border-left: 1px solid currentColor !important;
+	opacity: .55;
+	font-size: 12px !important;
+}
+.cbi-dropdown.btn > .open::before,
+.cbi-dropdown.cbi-button > .open::before { border: 0 !important; }
+
+/* 计划任务：空 crontab 时 rows=25 会撑出一大块死黑，限制最大高度并允许手动拉高 */
+.pulse-card > p > textarea { max-height: 42vh; resize: vertical; }

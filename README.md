@@ -5,7 +5,7 @@
 >
 > 纯前端皮肤，`Architecture: all`，x86 / ARM / MIPS 通用；不依赖任何外部 CDN、不联网加载字体图标。
 
-![dashboard](docs/dashboard.png)
+![dashboard](docs/dashboard.jpg)
 
 ## 特性
 
@@ -18,18 +18,45 @@
 - **表单两列**：宽屏下 `.cbi-value` 自动两列，但带表格 / 小标题 / 文本域的行保持整行宽，避免表格被压成竖排
 - **移动端**：窄屏单列、侧栏抽屉化，接口列表不横向溢出
 
+## 界面截图
+
+全部截图取自 ImmortalWrt 25.12.2（LuCI 26.249）+ 1680×1050，就是装好包之后的样子。
+
+<table>
+<tr>
+<td width="50%"><img src="docs/dashboard.jpg" alt="概览"><br><sub><b>状态 → 概览</b>：系统/内存/存储各自成玻璃卡，折叠按钮收在卡片右上</sub></td>
+<td width="50%"><img src="docs/realtime.jpg" alt="实时信息"><br><sub><b>状态 → 实时信息</b>：负载曲线用深底图卡，图例数值放在卡内表格里</sub></td>
+</tr>
+<tr>
+<td><img src="docs/firewall-status.jpg" alt="防火墙状态"><br><sub><b>状态 → 防火墙</b>：nftables 流量表，标题板 + 各过滤链说明板 + 规则卡</sub></td>
+<td><img src="docs/syslog.jpg" alt="系统日志"><br><sub><b>状态 → 系统日志</b>：页签条深玻璃 + 白胶囊，筛选控件各自入板，日志区独立深底</sub></td>
+</tr>
+<tr>
+<td><img src="docs/routes.jpg" alt="路由"><br><sub><b>状态 → 路由</b>：IPv4/IPv6 页签、IPv4 邻居整表铺满整卡宽</sub></td>
+<td><img src="docs/interfaces.jpg" alt="接口"><br><sub><b>网络 → 接口</b>：lan 块信息对齐，主按钮实心、次按钮描边</sub></td>
+</tr>
+<tr>
+<td><img src="docs/dhcp.jpg" alt="DHCP/DNS"><br><sub><b>网络 → DHCP/DNS</b>：设置项两列排布，带表格的区块保持整行宽</sub></td>
+<td><img src="docs/startup.jpg" alt="启动项"><br><sub><b>系统 → 启动项</b>：「已启用」实心薄荷，启动/重启/停止统一描边</sub></td>
+</tr>
+<tr>
+<td><img src="docs/crontab.jpg" alt="计划任务"><br><sub><b>系统 → 计划任务</b>：文本框独立成字段（深底 + 等宽字体 + 可下拉拉伸）</sub></td>
+<td><img src="docs/filemanager.jpg" alt="文件管理器"><br><sub><b>系统 → 文件管理器</b>：路径行入板、文件表铺满整页宽</sub></td>
+</tr>
+</table>
+
 ## 安装
 
 OpenWrt 25.x / ImmortalWrt 25.x（apk）：
 
 ```sh
-apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.32-r1.apk
+apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.33-r1.apk
 ```
 
 23.05 / 24.10（opkg）：
 
 ```sh
-opkg install /tmp/luci-theme-pulse_1.1.32-r1_all.ipk
+opkg install /tmp/luci-theme-pulse_1.1.33-r1_all.ipk
 ```
 
 装完到「系统 → 语言和界面 → 设计」选 **Pulse**，或直接：
@@ -89,6 +116,7 @@ docs/       README 用截图
 | 1.1.30 | 启动项按钮主次分层（实心 / 描边）；页脚成玻璃胶囊；计划任务文本域独立成字段 |
 | 1.1.31 | 页面顶部页签条（系统日志 / 文件管理器）统一成深玻璃条 + 白胶囊 |
 | 1.1.32 | 侧栏字号整体 +0.5px（分组 14.5 / 一级 14 / 二级 13.5），长菜单名不截断 |
+| 1.1.33 | 修「保存并应用」下拉按钮：深底/薄荷字只留在展开列表里，收起时文字不再被裁、箭头不再压字；计划任务空文本域限高（42vh）+ 可手动拉伸 |
 
 ## 许可
 
