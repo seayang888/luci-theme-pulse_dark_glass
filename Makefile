@@ -3,7 +3,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-theme-pulse
-PKG_VERSION:=1.1.33
+PKG_VERSION:=1.1.34
 PKG_RELEASE:=1
 PKG_LICENSE:=Apache-2.0
 PKG_MAINTAINER:=seayang888 <sniumail@gmail.com>

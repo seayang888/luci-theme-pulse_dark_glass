@@ -2010,3 +2010,38 @@ footer.pulse-footer,
 
 /* 计划任务：空 crontab 时 rows=25 会撑出一大块死黑，限制最大高度并允许手动拉高 */
 .pulse-card > p > textarea { max-height: 42vh; resize: vertical; }
+
+/* ===== 1.1.34：左右两栏各自独立滚动，滚一边另一边不动 ===== */
+
+@media (min-width: 855px) {
+	/* 页面本身不再整页滚动，滚动条移进两栏内部 */
+	body:has(#pulse-wrap) {
+		overflow: hidden;
+	}
+
+	#pulse-wrap {
+		height: 100vh;
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	#pulse-side {
+		position: static;
+		top: auto;
+		height: 100%;
+		/* 菜单比屏幕高时，侧栏自己滚 */
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	#pulse-side::-webkit-scrollbar { width: 8px; }
+	#pulse-side::-webkit-scrollbar-thumb { border-radius: 999px; }
+
+	#pulse-body {
+		height: 100%;
+		overflow-y: auto;
+		overflow-x: hidden;
+		overscroll-behavior: contain;
+		padding-bottom: 26px;
+	}
+}
