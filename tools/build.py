@@ -178,12 +178,18 @@ def main():
     pkg, ver, rel = meta()
     build_css()
     stage()
+    # NOBG=1：出一版「不含底图」的包，底图由用户自己放（省 ~190KB）
+    nobg = os.environ.get("NOBG", "") not in ("", "0")
+    if nobg:
+        bg = os.path.join(STAGE, "www", "luci-static", "pulse", "bg.webp")
+        if os.path.isfile(bg):
+            os.remove(bg)
     blob = ipk(
         tree_tar_gz(STAGE),
         tree_tar_gz(os.path.join(REPO, "build", "CONTROL")),
     )
     os.makedirs(DIST, exist_ok=True)
-    dest = os.path.join(DIST, "%s_%s-r%s_all.ipk" % (pkg, ver, rel))
+    dest = os.path.join(DIST, "%s_%s-r%s_all%s.ipk" % (pkg, ver, rel, "-nobg" if nobg else ""))
     open(dest, "wb").write(blob)
     print("built %s (%d bytes)" % (dest, len(blob)))
     return 0

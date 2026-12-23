@@ -55,6 +55,10 @@ ROOT="$WORK/root"
 mkdir -p "$ROOT"
 
 cp -a htdocs/.                     "$ROOT/www/"
+# NOBG=1：出一版「不含底图」的包，底图由用户自己放（省 ~190KB）
+if [ "${NOBG:-0}" != "0" ]; then
+	rm -f "$ROOT/www/luci-static/pulse/bg.webp"
+fi
 mkdir -p "$ROOT/usr/share/ucode"
 cp -a ucode/.                      "$ROOT/usr/share/ucode/"
 cp -a root/etc                     "$ROOT/"
@@ -85,7 +89,11 @@ $SUDO chown -R 0:0 "$ROOT"
 
 # --- 5. 打包 --------------------------------------------------------------
 mkdir -p dist
-OUT="dist/${NAME}-${VER}-r${REL}.apk"
+if [ "${NOBG:-0}" != "0" ]; then
+	OUT="dist/${NAME}-${VER}-r${REL}-nobg.apk"
+else
+	OUT="dist/${NAME}-${VER}-r${REL}.apk"
+fi
 rm -f "$OUT"
 
 # depends 是数组字段，多个依赖要一次性用空格传进去（重复给 --info 只会留下最后一个）

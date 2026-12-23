@@ -283,6 +283,17 @@
 		}
 	}
 
+	/* 底图可选：bg.webp 不存在（无图版安装包）时切纯渐变底 */
+	(function () {
+		var link = document.querySelector('link[href*="pulse/cascade.css"]');
+		var base = link ? link.href.replace(/cascade\.css.*$/, '') : '/luci-static/pulse/';
+		var probe = new Image();
+		probe.onerror = function () {
+			document.documentElement.classList.add('pulse-no-bg');
+		};
+		probe.src = base + 'bg.webp';
+	})();
+
 	function run() {
 		var ctx = document.getElementById('maincontent');
 		if (!ctx)

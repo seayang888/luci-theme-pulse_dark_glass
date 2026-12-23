@@ -2045,3 +2045,38 @@ footer.pulse-footer,
 		padding-bottom: 26px;
 	}
 }
+
+/* ===== 1.1.35：底图可缺席 =====
+   包内 bg.webp 有 ~190KB，占了安装包大头。出了一版不含底图的包，
+   用户自己把合适大小的 bg.webp 放到 /www/luci-static/pulse/ 即可。
+   没放图时，最底下这层深青海面渐层兜底，不会露出黑屏。 */
+body {
+	background-image:
+		radial-gradient(1500px 900px at 50% 32%, rgba(0, 0, 0, 0) 46%, rgba(4, 16, 22, .30) 100%),
+		linear-gradient(178deg, rgba(4, 17, 24, .20) 0%, rgba(4, 16, 22, .12) 55%, rgba(3, 14, 20, .18) 100%),
+		url("bg.webp"),
+		radial-gradient(1200px 760px at 22% 8%, rgba(58, 176, 208, .34) 0%, rgba(10, 43, 58, 0) 62%),
+		linear-gradient(158deg, #1b6a86 0%, #12465c 26%, #0a2b3a 58%, #04131a 100%) !important;
+	background-size: cover, cover, cover, cover, cover !important;
+	background-position: center center, center center, center 42%, 0 0, center center !important;
+}
+
+/* 无底图时：JS 检测到 bg.webp 不存在会给 <html> 加 .pulse-no-bg，
+   改用一组柔和光斑当背景，让玻璃卡有东西可透，不至于整页一片平黑。 */
+html.pulse-no-bg body {
+	background-image:
+		radial-gradient(1100px 760px at 14% 4%, rgba(96, 226, 214, .36) 0%, rgba(6, 26, 34, 0) 58%),
+		radial-gradient(1000px 720px at 88% 86%, rgba(24, 104, 150, .62) 0%, rgba(6, 26, 34, 0) 62%),
+		radial-gradient(760px 560px at 62% 14%, rgba(140, 246, 220, .13) 0%, rgba(6, 26, 34, 0) 60%),
+		linear-gradient(158deg, #17566e 0%, #0e3849 32%, #08222f 62%, #04131a 100%) !important;
+	background-size: cover !important;
+	background-position: center center !important;
+	background-attachment: fixed !important;
+}
+
+html.pulse-no-bg #maincontent .pulse-card {
+	background:
+		linear-gradient(158deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .02) 44%, rgba(255, 255, 255, 0) 58%),
+		rgba(7, 24, 33, .58) !important;
+	border-color: rgba(255, 255, 255, .17) !important;
+}

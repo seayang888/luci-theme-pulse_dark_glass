@@ -17,6 +17,7 @@
 - **按钮主次分明**：主操作为实心薄荷绿，次要操作（启动 / 重启 / 停止等）为描边样式
 - **表单两列**：宽屏下 `.cbi-value` 自动两列，但带表格 / 小标题 / 文本域的行保持整行宽，避免表格被压成竖排
 - **双栏独立滚动**：内容区滚动时侧栏静止不动；菜单比屏幕长时侧栏自己滚，两栏滚动条互不牵连
+- **底图可选**：完整版内置海面底图；精简版不含图（40 KB），装完自己放一张 `bg.webp` 即可，没放图时自动切深青渐变兜底
 - **移动端**：窄屏单列、侧栏抽屉化，接口列表不横向溢出
 
 ## 界面截图
@@ -51,14 +52,45 @@
 OpenWrt 25.x / ImmortalWrt 25.x（apk）：
 
 ```sh
-apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.34-r1.apk
+apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.35-r1.apk
 ```
 
 23.05 / 24.10（opkg）：
 
 ```sh
-opkg install /tmp/luci-theme-pulse_1.1.34-r1_all.ipk
+opkg install /tmp/luci-theme-pulse_1.1.35-r1_all.ipk
 ```
+
+### 关于安装包体积：包内含一张底图
+
+主题要一张全屏底图才好看，默认把它打进了包里：
+
+| 包 | 体积 | 说明 |
+| --- | --- | --- |
+| `luci-theme-pulse-1.1.35-r1.apk` | **约 225 KB** | 含 `bg.webp`（2048×1152，约 190 KB） |
+| `luci-theme-pulse_1.1.35-r1_all.ipk` | **约 227 KB** | 同上，opkg 版本 |
+| `luci-theme-pulse-1.1.35-r1-nobg.apk` | **约 40 KB** | **不含底图**，装完自己放图 |
+| `luci-theme-pulse_1.1.35-r1_all-nobg.ipk` | **约 41 KB** | 同上，opkg 版本 |
+
+也就是说 **225 KB 里有 190 KB 是那张海面照片**，主题本身的 CSS / JS / 图标一共只有 40 KB 左右。
+如果嫌安装包大（或者想换成自己的图），用带 `-nobg` 的精简版：
+
+```sh
+# 1) 装精简版（40 KB）
+apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.35-r1-nobg.apk
+
+# 2) 自己准备一张 16:9 的照片，调成合适分辨率后转成 webp，放到主题目录
+#    （尺寸随意，2048×1152 / 1920×1080 都行，控制在 200~400 KB 最省空间）
+scp my-bg.webp root@192.168.1.1:/tmp/bg.webp
+ssh root@192.168.1.1
+cp /tmp/bg.webp /www/luci-static/pulse/bg.webp
+```
+
+放好图刷新页面即可，不用重装、不用重启 uhttpd。
+没放图也能用：主题检测到 `bg.webp` 不存在时会自动切到深青渐变 + 光斑的兜底背景，玻璃卡照样有层次，不会出现黑屏或白底。
+
+> 注意：两个包**同名同版本**（都叫 `luci-theme-pulse`），装哪个就覆盖哪个。
+> apk 升级时会按新包清单清理旧文件，所以从完整版换到精简版后 `bg.webp` 会被删掉，需要按上面的步骤重新放一次。
 
 装完到「系统 → 语言和界面 → 设计」选 **Pulse**，或直接：
 
@@ -70,8 +102,8 @@ uci set luci.main.mediaurlbase='/luci-static/pulse'; uci commit luci
 
 ## 换背景图
 
-背景是包里的静态资源：`/www/luci-static/pulse/bg.webp`（2048×1152，约 190 KB）。
-换图直接覆盖即可，不用重装包：
+背景是主题目录里的一张静态资源：`/www/luci-static/pulse/bg.webp`（2048×1152，约 190 KB）。
+换图直接覆盖即可，不用重装包（精简版装完没有这个文件，自己放一张进去就行）：
 
 ```sh
 cp 你的图.webp /www/luci-static/pulse/bg.webp
@@ -119,6 +151,7 @@ docs/       README 用截图
 | 1.1.32 | 侧栏字号整体 +0.5px（分组 14.5 / 一级 14 / 二级 13.5），长菜单名不截断 |
 | 1.1.33 | 修「保存并应用」下拉按钮：深底/薄荷字只留在展开列表里，收起时文字不再被裁、箭头不再压字；计划任务空文本域限高（42vh）+ 可手动拉伸 |
 | 1.1.34 | 左右两栏各自独立滚动：内容区滚动时侧栏纹丝不动，菜单过长时侧栏自己滚，宽屏下整页不再整体滚动（≤854px 抽屉模式保持原样） |
+| 1.1.35 | 底图可选：新增不含预置底图的精简版安装包（40 KB，完整版 225 KB）；没有 `bg.webp` 时自动切深青渐变 + 光斑兜底背景，玻璃卡不塌 |
 
 ## 许可
 
