@@ -17,7 +17,8 @@
 - **按钮主次分明**：主操作为实心薄荷绿，次要操作（启动 / 重启 / 停止等）为描边样式
 - **表单两列**：宽屏下 `.cbi-value` 自动两列，但带表格 / 小标题 / 文本域的行保持整行宽，避免表格被压成竖排
 - **双栏独立滚动**：内容区滚动时侧栏静止不动；菜单比屏幕长时侧栏自己滚，两栏滚动条互不牵连
-- **底图可选**：完整版内置海面底图；精简版不含图（40 KB），装完自己放一张 `bg.webp` 即可，没放图时自动切深青渐变兜底
+- **壁纸图库**：服务端随机挑图（登录页同样生效，首屏不闪白），后台「系统 → 主题壁纸」可上传 / 删除 / 固定；图库放在 `/www/luci-static/pulse/bg/`
+- **底图可选**：完整版内置海面底图；精简版不含图（46 KB），装完在设置页上传即可，没放图时自动切深青渐变兜底
 - **移动端**：窄屏单列、侧栏抽屉化，接口列表不横向溢出
 
 ## 界面截图
@@ -45,6 +46,9 @@
 <td><img src="docs/crontab.jpg" alt="计划任务"><br><sub><b>系统 → 计划任务</b>：文本框独立成字段（深底 + 等宽字体 + 可下拉拉伸）</sub></td>
 <td><img src="docs/filemanager.jpg" alt="文件管理器"><br><sub><b>系统 → 文件管理器</b>：路径行入板、文件表铺满整页宽</sub></td>
 </tr>
+<tr>
+<td colspan="2"><img src="docs/wallpaper.jpg" alt="主题壁纸"><br><sub><b>系统 → 主题壁纸</b>：图库缩略图（固定项带薄荷绿描边）、上传 / 删除 / 随机与固定单选</sub></td>
+</tr>
 </table>
 
 ## 安装
@@ -52,13 +56,13 @@
 OpenWrt 25.x / ImmortalWrt 25.x（apk）：
 
 ```sh
-apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.35-r1.apk
+apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.36-r1.apk
 ```
 
 23.05 / 24.10（opkg）：
 
 ```sh
-opkg install /tmp/luci-theme-pulse_1.1.35-r1_all.ipk
+opkg install /tmp/luci-theme-pulse_1.1.36-r1_all.ipk
 ```
 
 ### 关于安装包体积：包内含一张底图
@@ -67,30 +71,25 @@ opkg install /tmp/luci-theme-pulse_1.1.35-r1_all.ipk
 
 | 包 | 体积 | 说明 |
 | --- | --- | --- |
-| `luci-theme-pulse-1.1.35-r1.apk` | **约 225 KB** | 含 `bg.webp`（2048×1152，约 190 KB） |
-| `luci-theme-pulse_1.1.35-r1_all.ipk` | **约 227 KB** | 同上，opkg 版本 |
-| `luci-theme-pulse-1.1.35-r1-nobg.apk` | **约 40 KB** | **不含底图**，装完自己放图 |
-| `luci-theme-pulse_1.1.35-r1_all-nobg.ipk` | **约 41 KB** | 同上，opkg 版本 |
+| `luci-theme-pulse-1.1.36-r1.apk` | **236,725 B** | 含 `bg.webp`（2048×1152，188 KB） |
+| `luci-theme-pulse_1.1.36-r1_all.ipk` | **237,769 B** | 同上，opkg 版本 |
+| `luci-theme-pulse-1.1.36-r1-nobg.apk` | **46,820 B** | **不含底图**，装完自己放图 |
+| `luci-theme-pulse_1.1.36-r1_all-nobg.ipk` | **47,289 B** | 同上，opkg 版本 |
 
-也就是说 **225 KB 里有 190 KB 是那张海面照片**，主题本身的 CSS / JS / 图标一共只有 40 KB 左右。
-如果嫌安装包大（或者想换成自己的图），用带 `-nobg` 的精简版：
+也就是说 **236 KB 里有 188 KB 是那张海面照片**，主题本体（CSS / JS / 图标 / 壁纸设置页）一共 46 KB 左右。
+嫌包大、或者想用自己的图，装带 `-nobg` 的精简版：
 
 ```sh
-# 1) 装精简版（40 KB）
-apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.35-r1-nobg.apk
-
-# 2) 自己准备一张 16:9 的照片，调成合适分辨率后转成 webp，放到主题目录
-#    （尺寸随意，2048×1152 / 1920×1080 都行，控制在 200~400 KB 最省空间）
-scp my-bg.webp root@192.168.1.1:/tmp/bg.webp
-ssh root@192.168.1.1
-cp /tmp/bg.webp /www/luci-static/pulse/bg.webp
+apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.36-r1-nobg.apk
 ```
 
-放好图刷新页面即可，不用重装、不用重启 uhttpd。
-没放图也能用：主题检测到 `bg.webp` 不存在时会自动切到深青渐变 + 光斑的兜底背景，玻璃卡照样有层次，不会出现黑屏或白底。
+装完到「系统 → 主题壁纸」上传自己的图就行（见下节），也可以 scp 或直接覆盖
+`/www/luci-static/pulse/bg.webp`。没放图也能用：主题检测不到任何底图时会自动切到
+深青渐变 + 光斑的兜底背景，玻璃卡照样有层次，不会出现黑屏或白底。
 
-> 注意：两个包**同名同版本**（都叫 `luci-theme-pulse`），装哪个就覆盖哪个。
-> apk 升级时会按新包清单清理旧文件，所以从完整版换到精简版后 `bg.webp` 会被删掉，需要按上面的步骤重新放一次。
+> 注意：完整版和精简版**同名同版本**（都叫 `luci-theme-pulse`），装哪个就覆盖哪个。
+> apk 升级只会清理包内清单里的文件，所以从完整版换到精简版时自带的 `bg.webp` 会被删，
+> 但你自己传进 `bg/` 图库的图不受影响。
 
 装完到「系统 → 语言和界面 → 设计」选 **Pulse**，或直接：
 
