@@ -137,8 +137,9 @@ jobs:
           path: dist
       - name: Add version-less aliases
         run: |
-          cp dist/luci-theme-pulse_*_all.ipk dist/luci-theme-pulse_all.ipk
-          cp dist/luci-theme-pulse-*-r1.apk dist/luci-theme-pulse.apk
+          # 别名只指向「完整版」，通配会同时命中 nobg 包，这里精确挑
+          cp "$(ls dist/luci-theme-pulse_*_all.ipk | grep -v nobg)" dist/luci-theme-pulse_all.ipk
+          cp "$(ls dist/luci-theme-pulse-*-r1.apk | grep -v nobg)" dist/luci-theme-pulse.apk
           ls -l dist
       - uses: softprops/action-gh-release@v2
         with:
