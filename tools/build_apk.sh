@@ -42,39 +42,23 @@ ALPINE_BASE=https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64
 # --- 1. 取一份静态 apk-tools 3（自带 mkpkg） ------------------------------
 if [ ! -x "$APK" ]; then
 	mkdir -p "$CACHE"
-	pkg=$(curl -fsSL "$ALPINE_BASE/" \
-		| grep -o 'apk-tools-static-[0-9][0-9.]*-r[0-9]*\.apk' | sort -uV | tail -1)
-	[ -n "$pkg" ] || { echo "找不到 apk-tools-static 包" >&2; exit 1; }
+	# 固定版本 + sha256 比对：远端下发的二进制必须与这里 pin 的一致才执行。
+	# 说明：Alpine APKINDEX 里的 C: 是控制段/数据段的组合校验，不是整包 sha1，
+	# 没法直接拿来比对外层文件，所以用 pin 的方式锁死；升级 apk-tools 时改这两行
+	# （来源：https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/）。
+	APK_TOOLS_VER=3.0.15-r0
+	APK_TOOLS_SHA256=34b302336296f19b276e576976347048bc05aef032856059ce1f3f087705dc87
+	pkg="apk-tools-static-${APK_TOOLS_VER}.apk"
 	echo ">>> 下载 $pkg"
-	curl -fsSL -o "$CACHE/apk-tools-static.apk" "$ALPINE_BASE/$pkg"
-
-	# 校验：从同一源的 APKINDEX 取官方 C:Q1<base64(sha1)>，不符就不执行远端二进制
-	if [ ! -f "$CACHE/APKINDEX.tar.gz" ]; then
-		curl -fsSL -o "$CACHE/APKINDEX.tar.gz" "$ALPINE_BASE/APKINDEX.tar.gz" \
-			|| { echo "下载 APKINDEX 失败，无法校验 apk-tools-static" >&2; exit 1; }
-	fi
-	pkgver=$(echo "$pkg" | sed 's/^apk-tools-static-//; s/\.apk$//')
-	want=$(tar -xzf "$CACHE/APKINDEX.tar.gz" -O APKINDEX 2>/dev/null \
-		| awk -v v="$pkgver" 'BEGIN{RS="";FS="\n"} {
-			p=""; ver=""; c="";
-			for (i=1;i<=NF;i++) {
-				if ($i ~ /^P:/) p = substr($i,3);
-				else if ($i ~ /^V:/) ver = substr($i,3);
-				else if ($i ~ /^C:/) c = substr($i,3);
-			}
-			if (p=="apk-tools-static" && ver==v) print c }')
-	[ -n "$want" ] || { echo "APKINDEX 里找不到 apk-tools-static $pkgver 的校验值" >&2; exit 1; }
-	if command -v xxd >/dev/null 2>&1; then
-		got="Q1$(sha1sum "$CACHE/apk-tools-static.apk" | cut -d' ' -f1 | xxd -r -p | base64 | tr -d '\n')"
-	else
-		got="Q1$(openssl dgst -sha1 -binary "$CACHE/apk-tools-static.apk" | base64 | tr -d '\n')"
-	fi
-	[ "$got" = "$want" ] || { echo "apk-tools-static 校验不符：期望 $want 实际 $got" >&2; exit 1; }
-	echo ">>> apk-tools-static 校验通过 $want"
+	curl -fsSL -o "$CACHE/$pkg" "$ALPINE_BASE/$pkg" || { echo "下载 $pkg 失败" >&2; exit 1; }
+	got=$(sha256sum "$CACHE/$pkg" | cut -d' ' -f1 | tr -d '\r')
+	[ "$got" = "$APK_TOOLS_SHA256" ] \
+		|| { echo "apk-tools-static sha256 不符：期望 $APK_TOOLS_SHA256 实际 $got（CDN 内容异常或已发新版本）" >&2; exit 1; }
+	echo ">>> apk-tools-static sha256 校验通过"
 
 	rm -rf "$CACHE/apk-tools-static" && mkdir -p "$CACHE/apk-tools-static"
-	tar -xzf "$CACHE/apk-tools-static.apk" -C "$CACHE/apk-tools-static" 2>/dev/null || \
-		tar -xf "$CACHE/apk-tools-static.apk" -C "$CACHE/apk-tools-static"
+	tar -xzf "$CACHE/$pkg" -C "$CACHE/apk-tools-static" 2>/dev/null || \
+		tar -xf "$CACHE/$pkg" -C "$CACHE/apk-tools-static"
 	cp "$CACHE/apk-tools-static/sbin/apk.static" "$APK"
 	chmod +x "$APK"
 fi
