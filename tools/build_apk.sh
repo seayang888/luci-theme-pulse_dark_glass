@@ -25,6 +25,12 @@ NAME=$(sed -n 's/^PKG_NAME:=//p' Makefile | head -1 | tr -d ' \r')
 WORK=${WORK:-$REPO/.build-apk}
 CACHE=${CACHE:-$REPO/.cache}
 
+# WORK 会被 sudo rm -rf，只允许仓库内的默认值或 /tmp 下，防止手滑导错变量删掉别的目录
+case "$WORK" in
+	"$REPO/.build-apk"|/tmp/*|/var/tmp/*) ;;
+	*) echo "WORK=$WORK 不在白名单（仓库内 .build-apk 或 /tmp 下），拒绝删目录" >&2; exit 1 ;;
+esac
+
 # 包内属主要落成 root:root，后面 rm/chown 都要用它
 SUDO=
 if [ "$(id -u)" != "0" ]; then
@@ -41,6 +47,31 @@ if [ ! -x "$APK" ]; then
 	[ -n "$pkg" ] || { echo "找不到 apk-tools-static 包" >&2; exit 1; }
 	echo ">>> 下载 $pkg"
 	curl -fsSL -o "$CACHE/apk-tools-static.apk" "$ALPINE_BASE/$pkg"
+
+	# 校验：从同一源的 APKINDEX 取官方 C:Q1<base64(sha1)>，不符就不执行远端二进制
+	if [ ! -f "$CACHE/APKINDEX.tar.gz" ]; then
+		curl -fsSL -o "$CACHE/APKINDEX.tar.gz" "$ALPINE_BASE/APKINDEX.tar.gz" \
+			|| { echo "下载 APKINDEX 失败，无法校验 apk-tools-static" >&2; exit 1; }
+	fi
+	pkgver=$(echo "$pkg" | sed 's/^apk-tools-static-//; s/\.apk$//')
+	want=$(tar -xzf "$CACHE/APKINDEX.tar.gz" -O APKINDEX 2>/dev/null \
+		| awk -v v="$pkgver" 'BEGIN{RS="";FS="\n"} {
+			p=""; ver=""; c="";
+			for (i=1;i<=NF;i++) {
+				if ($i ~ /^P:/) p = substr($i,3);
+				else if ($i ~ /^V:/) ver = substr($i,3);
+				else if ($i ~ /^C:/) c = substr($i,3);
+			}
+			if (p=="apk-tools-static" && ver==v) print c }')
+	[ -n "$want" ] || { echo "APKINDEX 里找不到 apk-tools-static $pkgver 的校验值" >&2; exit 1; }
+	if command -v xxd >/dev/null 2>&1; then
+		got="Q1$(sha1sum "$CACHE/apk-tools-static.apk" | cut -d' ' -f1 | xxd -r -p | base64 | tr -d '\n')"
+	else
+		got="Q1$(openssl dgst -sha1 -binary "$CACHE/apk-tools-static.apk" | base64 | tr -d '\n')"
+	fi
+	[ "$got" = "$want" ] || { echo "apk-tools-static 校验不符：期望 $want 实际 $got" >&2; exit 1; }
+	echo ">>> apk-tools-static 校验通过 $want"
+
 	rm -rf "$CACHE/apk-tools-static" && mkdir -p "$CACHE/apk-tools-static"
 	tar -xzf "$CACHE/apk-tools-static.apk" -C "$CACHE/apk-tools-static" 2>/dev/null || \
 		tar -xf "$CACHE/apk-tools-static.apk" -C "$CACHE/apk-tools-static"
