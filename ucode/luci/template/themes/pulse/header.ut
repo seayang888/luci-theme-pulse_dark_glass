@@ -5,13 +5,98 @@
 -#}
 {%
 	import { getuid, getspnam } from 'luci.core';
+	import { cursor } from 'uci';
+	import * as fs from 'fs';
+
 	const boardinfo = ubus.call('system', 'board') ?? {};
 	const hostname = striptags(boardinfo.hostname ?? 'OpenWrt');
 	const pagetitle = (dispatched?.title ? _(dispatched.title) : hostname);
+
+	/*
+	 * 壁纸在服务端定：图库 /www<media>/bg/ 里随机挑一张，输出成 --pulse-bg
+	 * 变量，所以每次刷新都能换，首屏也不会闪白。找不到图就不带变量，
+	 * 由 CSS 的 var() 兜底，并给 <html> 加 .pulse-no-bg 换成光斑渐变。
+	 */
+	const BG_EXTS = ' jpg jpeg png gif webp ';
+
+	function bgSuffix(name) {
+		let parts = split(name, '.');
+
+		return (length(parts) < 2) ? null : lc(parts[length(parts) - 1]);
+	}
+
+	function bgPick(list) {
+		/*
+		 * 种子 = 秒级时间 + /proc/uptime 的 10ms 小数位，
+		 * 只靠 time() 的话同一秒内连刷会一直是同一张。
+		 */
+		let tick = 0;
+
+		try {
+			let up = fs.readfile('/proc/uptime');
+
+			if (up)
+				tick = int(+split(trim(up), ' ')[0] * 100);
+		} catch (e) {
+			tick = 0;
+		}
+
+		let state = ((time() * 1000 + tick) * 1103515245 + 12345) % 2147483648;
+
+		state = (state * 1103515245 + 12345) % 2147483648;
+
+		return list[state % length(list)];
+	}
+
+	function bgSelect(dir, urlbase, fixed) {
+		let files = [];
+
+		try {
+			if (fs.access(dir)) {
+				for (let name in (fs.lsdir(dir) ?? [])) {
+					if (type(name) != 'string' || substr(name, 0, 1) == '.')
+						continue;
+
+					let ext = bgSuffix(name);
+
+					if (ext != null && index(BG_EXTS, ' ' + ext + ' ') >= 0)
+						push(files, name);
+				}
+			}
+		} catch (e) {
+			files = [];
+		}
+
+		if (length(files)) {
+			let chosen = (fixed != null && length(fixed) && index(files, fixed) >= 0)
+				? fixed : bgPick(files);
+
+			return { name: chosen, url: urlbase + '/' + http.urlencode(chosen) };
+		}
+
+		/* 旧位置：单张 bg.webp 直接放在主题根目录 */
+		if (fs.access(dir + '.webp'))
+			return { name: 'bg.webp', url: urlbase + '.webp' };
+
+		return null;
+	}
+
+	let pulse_bg = null;
+
+	try {
+		const pcfg = cursor();
+		const pfixed = (pcfg.get('pulse', 'main', 'random') == '0')
+			? pcfg.get('pulse', 'main', 'fixed') : null;
+
+		pulse_bg = bgSelect('/www' + media + '/bg', media + '/bg', pfixed);
+	} catch (e) {
+		pulse_bg = null;
+	}
+
 	http.prepare_content('text/html; charset=UTF-8');
 -%}
 <!DOCTYPE html>
-<html lang="{{ dispatcher.lang }}">
+<html lang="{{ dispatcher.lang }}"{% if (pulse_bg): %} style="--pulse-bg:url('{{ pulse_bg.url }}')"{% else %} class="pulse-no-bg"{% endif %}>
 	<head>
 		<meta charset="utf-8">
 		<title>{{ striptags(`${hostname}${dispatched?.title ? ` | ${_(dispatched.title)}` : ''}`) }}</title>

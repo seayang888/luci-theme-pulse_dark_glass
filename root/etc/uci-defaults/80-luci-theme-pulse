@@ -21,6 +21,18 @@ case "$(uci -q get luci.main.mediaurlbase)" in
 		;;
 esac
 
+# 壁纸图库：设置页上传到这里，模板每次渲染随机挑一张
+mkdir -p /www/luci-static/pulse/bg 2>/dev/null
+chmod 0755 /www/luci-static/pulse/bg 2>/dev/null
+
+if [ ! -e /etc/config/pulse ]; then
+	cat > /etc/config/pulse <<-EOT
+		config main 'main'
+			option random '1'
+			option fixed ''
+	EOT
+fi
+
 rm -f /tmp/luci-indexcache* 2>/dev/null
 
 exit 0

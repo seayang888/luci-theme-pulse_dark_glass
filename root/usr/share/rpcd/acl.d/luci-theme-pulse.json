@@ -1,0 +1,20 @@
+{
+	"luci-theme-pulse": {
+		"description": "Grant access to the Pulse theme background manager",
+		"read": {
+			"ubus": {
+				"luci.pulse_bg": [ "files", "avail" ]
+			},
+			"uci": [ "pulse" ]
+		},
+		"write": {
+			"file": {
+				"/tmp/pulse_bg.tmp": [ "write" ]
+			},
+			"ubus": {
+				"luci.pulse_bg": [ "rename", "remove" ]
+			},
+			"uci": [ "pulse" ]
+		}
+	}
+}

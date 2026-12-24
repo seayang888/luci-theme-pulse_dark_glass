@@ -3,14 +3,13 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-theme-pulse
-PKG_VERSION:=1.1.35
+PKG_VERSION:=1.1.36
 PKG_RELEASE:=1
 PKG_LICENSE:=Apache-2.0
 PKG_MAINTAINER:=seayang888 <sniumail@gmail.com>
 
 LUCI_TITLE:=LuCI Pulse theme (暗夜玻璃 · 磨砂卡片)
 LUCI_DEPENDS:=+luci-base
-PKG_PROVIDES:=luci-theme
 
 # CSS 由 src/ 拼接而成，详见 tools/build.py
 # htdocs、ucode、root 三个目录会被安装到 /www、/usr/share/ucode、/

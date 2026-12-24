@@ -283,16 +283,11 @@
 		}
 	}
 
-	/* 底图可选：bg.webp 不存在（无图版安装包）时切纯渐变底 */
-	(function () {
-		var link = document.querySelector('link[href*="pulse/cascade.css"]');
-		var base = link ? link.href.replace(/cascade\.css.*$/, '') : '/luci-static/pulse/';
-		var probe = new Image();
-		probe.onerror = function () {
-			document.documentElement.classList.add('pulse-no-bg');
-		};
-		probe.src = base + 'bg.webp';
-	})();
+	/*
+	 * 底图是否存在由模板判断：header.ut 找到图就输出 --pulse-bg，
+	 * 找不到就给 <html> 加 .pulse-no-bg。这里不再探测，免得 bg/ 图库
+	 * 有图、根目录没有 bg.webp 时被误判成无图。
+	 */
 
 	function run() {
 		var ctx = document.getElementById('maincontent');

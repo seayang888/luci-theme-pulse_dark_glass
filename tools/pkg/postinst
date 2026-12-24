@@ -6,6 +6,10 @@ if [ -f /etc/uci-defaults/80-luci-theme-pulse ]; then
 	sh /etc/uci-defaults/80-luci-theme-pulse
 fi
 
+# 图库目录每次安装都兜一次（用户可能在升级前删过）
+mkdir -p /www/luci-static/pulse/bg 2>/dev/null
+chmod 0755 /www/luci-static/pulse/bg 2>/dev/null
+
 echo "  luci-theme-pulse: luci.themes.Pulse=$(uci -q get luci.themes.Pulse || echo 未注册)"
 
 /etc/init.d/uhttpd reload >/dev/null 2>&1
