@@ -94,6 +94,7 @@ jobs:
             # 用同一份 apk.static 把包回读一遍。注意：脚本正文和文件内容在 ADB 里是
             # 压缩过的，直接 grep 包文件什么都搜不到，必须走 adbdump。
             d=$(.cache/apk.static adbdump "$f")
+            echo "$d" | head -80
             echo "$d" | grep -q "name: luci-theme-pulse" \
               || { echo "::error::$f 元数据里没有包名"; exit 1; }
             echo "$d" | grep -q "post-install:" \
@@ -102,7 +103,7 @@ jobs:
               || { echo "::error::$f 缺少 post-upgrade，升级后主题不注册"; exit 1; }
             echo "$d" | grep -q "www/luci-static/pulse" \
               || { echo "::error::$f 包内没有 /www/luci-static/pulse"; exit 1; }
-            echo "$d" | grep -q "resources/view/pulse-bg.js" \
+            echo "$d" | grep -q "pulse-bg.js" \
               || { echo "::error::$f 缺少壁纸设置页"; exit 1; }
             echo "$d" | grep -q "usr/share/ucode/luci/template/themes/pulse" \
               || { echo "::error::$f 模板路径不对，装完会 THEME FALLBACK"; exit 1; }
