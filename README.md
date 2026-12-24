@@ -100,16 +100,29 @@ uci set luci.main.mediaurlbase='/luci-static/pulse'; uci commit luci
 
 > 本包**不带** `provides: luci-theme`，可与系统自带主题共存，随时切回。
 
-## 换背景图
+## 换壁纸
 
-背景是主题目录里的一张静态资源：`/www/luci-static/pulse/bg.webp`（2048×1152，约 190 KB）。
-换图直接覆盖即可，不用重装包（精简版装完没有这个文件，自己放一张进去就行）：
+从 1.1.36 起，壁纸有了**图库**，换图不用再 scp：后台「系统 → 主题壁纸」里可以直接上传。
 
-```sh
-cp 你的图.webp /www/luci-static/pulse/bg.webp
-```
+![主题壁纸设置页](docs/wallpaper.jpg)
 
-建议 16:9、明亮通透的照片（晴空 + 海面效果最好）。背景偏亮时把 `src/pulse.css` 里 `--pl-card` / `--pl-glass` 的不透明度调高一点即可。
+- **上传**：jpg / jpeg / png / gif / webp，单张 1 KB – 8 MB。上传前会校验文件名、扩展名、
+  大小和文件头（魔数），不合格直接拒收；重名不覆盖，先删再传。
+- **随机 / 固定**：默认每次刷新随机挑一张（登录页和后台共用同一套逻辑，图在服务端选好，
+  首屏不闪白）；也可以把某一张「设为固定」。
+- **图库位置**：`/www/luci-static/pulse/bg/`。放多张就轮播，删到空就自动找回退图。
+
+不装设置页也能用，三条路任选：
+
+| 做法 | 说明 |
+| --- | --- |
+| 后台「系统 → 主题壁纸」上传 | 推荐，可多张随机 |
+| 把图 scp 到 `/www/luci-static/pulse/bg/` | 效果和上传一样，`chmod 644` |
+| 覆盖 `/www/luci-static/pulse/bg.webp` | 旧做法，单图，仍然支持 |
+
+优先级：**图库里有图就用图库（随机或固定）** → 图库空则用单张 `bg.webp` → 都没有就切深青渐变 + 光斑兜底。
+
+建议 16:9、明亮通透的照片（晴空 + 海面效果最好），控制在 200~400 KB。背景偏亮时把 `src/pulse.css` 里 `--pl-card` / `--pl-glass` 的不透明度调高一点即可。
 
 ## 构建
 
@@ -130,11 +143,22 @@ python3 tools/genicons.py   # 重新生成图标 CSS 段（改 ICONS 字典后�
 
 ```
 src/        cascade-base.css + pulse.css（皮肤源文件）
-htdocs/     主题静态资源（cascade.css 产物、pulse-dom.js、bg.webp、logo.svg）
+htdocs/     主题静态资源（cascade.css 产物、pulse-dom.js、bg.webp、logo.svg、view/pulse-bg.js）
 ucode/      LuCI 模板（header / footer / sysauth）
+root/       rpcd 壁纸脚本、ACL、菜单、uci-defaults
 tools/      build.py、build_apk.sh、genicons.py
 docs/       README 用截图
 ```
+
+壁纸这一套的文件：
+
+| 文件 | 作用 |
+| --- | --- |
+| `ucode/luci/template/themes/pulse/header.ut` | 服务端挑图，输出 `--pulse-bg` 变量 / `.pulse-no-bg` |
+| `htdocs/luci-static/resources/view/pulse-bg.js` | 「系统 → 主题壁纸」设置页 |
+| `root/usr/libexec/rpcd/luci.pulse_bg` | 图库列表、上传落盘、删除 |
+| `root/usr/share/rpcd/acl.d/luci-theme-pulse.json` | 只放行这个页面的 ubus/uci/临时文件 |
+| `root/usr/share/luci/menu.d/luci-theme-pulse.json` | 菜单项注册 |
 
 ## 版本
 
@@ -152,6 +176,7 @@ docs/       README 用截图
 | 1.1.33 | 修「保存并应用」下拉按钮：深底/薄荷字只留在展开列表里，收起时文字不再被裁、箭头不再压字；计划任务空文本域限高（42vh）+ 可手动拉伸 |
 | 1.1.34 | 左右两栏各自独立滚动：内容区滚动时侧栏纹丝不动，菜单过长时侧栏自己滚，宽屏下整页不再整体滚动（≤854px 抽屉模式保持原样） |
 | 1.1.35 | 底图可选：新增不含预置底图的精简版安装包（40 KB，完整版 225 KB）；没有 `bg.webp` 时自动切深青渐变 + 光斑兜底背景，玻璃卡不塌 |
+| 1.1.36 | 壁纸图库：服务端随机挑图（`--pulse-bg` 变量，登录页与后台共用、首屏不闪白），新增「系统 → 主题壁纸」上传/删除/固定设置页，上传走 rpcd 校验落盘；图库 `/www/luci-static/pulse/bg/`，兼容旧的单图 `bg.webp`；去掉抢 `luci-theme` 虚拟包名的 `Provides` |
 
 ## 许可
 

@@ -62,12 +62,15 @@ fi
 mkdir -p "$ROOT/usr/share/ucode"
 cp -a ucode/.                      "$ROOT/usr/share/ucode/"
 cp -a root/etc                     "$ROOT/"
+cp -a root/usr                     "$ROOT/"
 
 # 权限兜底：Windows / 某些检出方式会丢 exec 位，apk 按文件系统权限入包，
 # 丢了就会打成 0644，装完 uci-defaults 不执行、主题不注册。
 find "$ROOT" -type d -exec chmod 755 {} +
 find "$ROOT" -type f -exec chmod 644 {} +
 chmod 755 "$ROOT/etc/uci-defaults/80-luci-theme-pulse"
+# rpcd 脚本必须可执行，否则壁纸设置页的 ubus 对象根本不会注册
+[ -d "$ROOT/usr/libexec/rpcd" ] && chmod 755 "$ROOT"/usr/libexec/rpcd/*
 
 # --- 3. 安装脚本：apk 的执行时机和参数与 ipk 不同 -------------------------
 # apk 的 pre-deinstall 不带 opkg 的 "remove" 参数，去掉那行判断
@@ -119,6 +122,9 @@ head -c3 "$OUT" | grep -q ADB || { echo "包不是 ADB 格式" >&2; exit 1; }
 # uci-defaults 必须是 0755，否则 post-install 里跑不起来
 "$APK" adbdump "$OUT" | grep -A3 "name: 80-luci-theme-pulse" | grep -q "mode: 0755" \
 	|| { echo "80-luci-theme-pulse 权限不是 0755，装完主题不会注册" >&2; exit 1; }
+# 壁纸设置页依赖 rpcd 脚本，缺了或不可执行都会让「主题壁纸」页报错
+"$APK" adbdump "$OUT" | grep -A3 "name: luci.pulse_bg" | grep -q "mode: 0755" \
+	|| { echo "包内 luci.pulse_bg 缺失或不是 0755，主题壁纸页不可用" >&2; exit 1; }
 
 $SUDO rm -rf "$WORK"
 echo ">>> $OUT ($(wc -c < "$OUT") bytes)"
