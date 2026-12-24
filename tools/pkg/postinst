@@ -12,6 +12,10 @@ chmod 0755 /www/luci-static/pulse/bg 2>/dev/null
 
 echo "  luci-theme-pulse: luci.themes.Pulse=$(uci -q get luci.themes.Pulse || echo 未注册)"
 
+# rpcd 只在启动时扫 /usr/libexec/rpcd，新装的对象不重启就 ubus call 不到，
+# 「主题壁纸」页会拿不到图库列表
+/etc/init.d/rpcd reload >/dev/null 2>&1
+
 /etc/init.d/uhttpd reload >/dev/null 2>&1
 /etc/init.d/nginx reload >/dev/null 2>&1
 

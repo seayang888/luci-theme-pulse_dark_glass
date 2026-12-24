@@ -56,13 +56,13 @@
 OpenWrt 25.x / ImmortalWrt 25.x（apk）：
 
 ```sh
-apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.36-r1.apk
+apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.37-r1.apk
 ```
 
 23.05 / 24.10（opkg）：
 
 ```sh
-opkg install /tmp/luci-theme-pulse_1.1.36-r1_all.ipk
+opkg install /tmp/luci-theme-pulse_1.1.37-r1_all.ipk
 ```
 
 ### 关于安装包体积：包内含一张底图
@@ -71,16 +71,16 @@ opkg install /tmp/luci-theme-pulse_1.1.36-r1_all.ipk
 
 | 包 | 体积 | 说明 |
 | --- | --- | --- |
-| `luci-theme-pulse-1.1.36-r1.apk` | **236,725 B** | 含 `bg.webp`（2048×1152，188 KB） |
-| `luci-theme-pulse_1.1.36-r1_all.ipk` | **237,769 B** | 同上，opkg 版本 |
-| `luci-theme-pulse-1.1.36-r1-nobg.apk` | **46,820 B** | **不含底图**，装完自己放图 |
-| `luci-theme-pulse_1.1.36-r1_all-nobg.ipk` | **47,289 B** | 同上，opkg 版本 |
+| `luci-theme-pulse-1.1.37-r1.apk` | **236,725 B** | 含 `bg.webp`（2048×1152，188 KB） |
+| `luci-theme-pulse_1.1.37-r1_all.ipk` | **237,769 B** | 同上，opkg 版本 |
+| `luci-theme-pulse-1.1.37-r1-nobg.apk` | **46,820 B** | **不含底图**，装完自己放图 |
+| `luci-theme-pulse_1.1.37-r1_all-nobg.ipk` | **47,289 B** | 同上，opkg 版本 |
 
 也就是说 **236 KB 里有 188 KB 是那张海面照片**，主题本体（CSS / JS / 图标 / 壁纸设置页）一共 46 KB 左右。
 嫌包大、或者想用自己的图，装带 `-nobg` 的精简版：
 
 ```sh
-apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.36-r1-nobg.apk
+apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.37-r1-nobg.apk
 ```
 
 装完到「系统 → 主题壁纸」上传自己的图就行（见下节），也可以 scp 或直接覆盖
@@ -175,6 +175,7 @@ docs/       README 用截图
 | 1.1.33 | 修「保存并应用」下拉按钮：深底/薄荷字只留在展开列表里，收起时文字不再被裁、箭头不再压字；计划任务空文本域限高（42vh）+ 可手动拉伸 |
 | 1.1.34 | 左右两栏各自独立滚动：内容区滚动时侧栏纹丝不动，菜单过长时侧栏自己滚，宽屏下整页不再整体滚动（≤854px 抽屉模式保持原样） |
 | 1.1.35 | 底图可选：新增不含预置底图的精简版安装包（40 KB，完整版 225 KB）；没有 `bg.webp` 时自动切深青渐变 + 光斑兜底背景，玻璃卡不塌 |
+| 1.1.37 | 安装/升级后自动 `/etc/init.d/rpcd reload`：1.1.36 装完 `ubus call luci.pulse_bg` 要手动重启 rpcd 才注册得上，「主题壁纸」页在刚装好时会显示空列表；其余与 1.1.36 相同 |
 | 1.1.36 | 壁纸图库：服务端随机挑图（`--pulse-bg` 变量，登录页与后台共用、首屏不闪白），新增「系统 → 主题壁纸」上传/删除/固定设置页，上传走 rpcd 校验落盘；图库 `/www/luci-static/pulse/bg/`，兼容旧的单图 `bg.webp`；去掉抢 `luci-theme` 虚拟包名的 `Provides` |
 
 ## 许可
