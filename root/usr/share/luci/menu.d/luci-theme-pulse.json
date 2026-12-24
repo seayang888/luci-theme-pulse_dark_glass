@@ -1,6 +1,6 @@
 {
 	"admin/system/pulse-bg": {
-		"title": "主题壁纸",
+		"title": "壁纸 · Pulse",
 		"order": 95,
 		"action": {
 			"type": "view",
