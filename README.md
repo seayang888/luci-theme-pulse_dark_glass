@@ -71,10 +71,10 @@ opkg install /tmp/luci-theme-pulse_1.1.38-r1_all.ipk
 
 | 包 | 体积 | 说明 |
 | --- | --- | --- |
-| `luci-theme-pulse-1.1.38-r1.apk` | **236,798 B** | 含 `bg.webp`（2048×1152，188 KB） |
-| `luci-theme-pulse_1.1.38-r1_all.ipk` | **237,878 B** | 同上，opkg 版本 |
-| `luci-theme-pulse-1.1.38-r1-nobg.apk` | **46,899 B** | **不含底图**，装完自己放图 |
-| `luci-theme-pulse_1.1.38-r1_all-nobg.ipk` | **47,398 B** | 同上，opkg 版本 |
+| `luci-theme-pulse-1.1.38-r1.apk` | **236,828 B** | 含 `bg.webp`（2048×1152，188 KB） |
+| `luci-theme-pulse_1.1.38-r1_all.ipk` | **237,900 B** | 同上，opkg 版本 |
+| `luci-theme-pulse-1.1.38-r1-nobg.apk` | **46,936 B** | **不含底图**，装完自己放图 |
+| `luci-theme-pulse_1.1.38-r1_all-nobg.ipk` | **47,418 B** | 同上，opkg 版本 |
 
 也就是说 **236 KB 里有 188 KB 是那张海面照片**，主题本体（CSS / JS / 图标 / 壁纸设置页）一共 46 KB 左右。
 嫌包大、或者想用自己的图，装带 `-nobg` 的精简版：
