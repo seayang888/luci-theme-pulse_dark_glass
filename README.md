@@ -61,13 +61,13 @@
 OpenWrt 25.x / ImmortalWrt 25.x（apk）：
 
 ```sh
-apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.41-r1.apk
+apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.42-r1.apk
 ```
 
 23.05 / 24.10（opkg）：
 
 ```sh
-opkg install /tmp/luci-theme-pulse_1.1.41-r1_all.ipk
+opkg install /tmp/luci-theme-pulse_1.1.42-r1_all.ipk
 ```
 
 ### 关于安装包体积：包内含一张底图
@@ -76,16 +76,16 @@ opkg install /tmp/luci-theme-pulse_1.1.41-r1_all.ipk
 
 | 包 | 体积 | 说明 |
 | --- | --- | --- |
-| `luci-theme-pulse-1.1.41-r1.apk` | **约 253 KB** | 含 `bg.webp`（2048×1152，188 KB） |
-| `luci-theme-pulse_1.1.41-r1_all.ipk` | **254,179 B** | 同上，opkg 版本 |
-| `luci-theme-pulse-1.1.41-r1-nobg.apk` | **约 63 KB** | **不含底图**，装完自己放图 |
-| `luci-theme-pulse_1.1.41-r1_all-nobg.ipk` | **约 64 KB** | 同上，opkg 版本 |
+| `luci-theme-pulse-1.1.42-r1.apk` | **约 253 KB** | 含 `bg.webp`（2048×1152，188 KB） |
+| `luci-theme-pulse_1.1.42-r1_all.ipk` | **254,179 B** | 同上，opkg 版本 |
+| `luci-theme-pulse-1.1.42-r1-nobg.apk` | **约 63 KB** | **不含底图**，装完自己放图 |
+| `luci-theme-pulse_1.1.42-r1_all-nobg.ipk` | **约 64 KB** | 同上，opkg 版本 |
 
 也就是说 **253 KB 里有 188 KB 是那张海面照片**，主题本体（CSS / JS / 图标 / 壁纸设置页 / 概览仪表盘）一共 65 KB 左右。
 嫌包大、或者想用自己的图，装带 `-nobg` 的精简版：
 
 ```sh
-apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.41-r1-nobg.apk
+apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.42-r1-nobg.apk
 ```
 
 装完到「系统 → 主题壁纸」上传自己的图就行（见下节），也可以 scp 或直接覆盖
@@ -179,6 +179,7 @@ docs/       README 用截图
 | 1.1.32 | 侧栏字号整体 +0.5px（分组 14.5 / 一级 14 / 二级 13.5），长菜单名不截断 |
 | 1.1.33 | 修「保存并应用」下拉按钮：深底/薄荷字只留在展开列表里，收起时文字不再被裁、箭头不再压字；计划任务空文本域限高（42vh）+ 可手动拉伸 |
 | 1.1.34 | 左右两栏各自独立滚动：内容区滚动时侧栏纹丝不动，菜单过长时侧栏自己滚，宽屏下整页不再整体滚动（≤854px 抽屉模式保持原样） |
+| 1.1.42 | **登录页竖栏更透**：左侧磨砂竖栏底色不透明度从 .42/.58 降到 .16/.30，天空和海面能更明显地透出来，卡片与文字对比度不变 |
 | 1.1.41 | **登录页换版式**：和 cream / rose 同一套布局——整屏海面壁纸打底，左边一条满高磨砂竖栏（宽 26rem、距左 5%、右侧圆角）放登录卡片，窄屏竖栏铺满整屏；配色仍是深青玻璃 + 薄荷，卡片、输入框、按钮样式不变 |
 | 1.1.40 | 修「升到 1.1.39 后浏览器里还是旧概览」：模板引用的 `cascade.css` / `pulse-dom.js` / `ov-dash.js` 之前没有版本参数，浏览器按启发式缓存继续用旧的 CSS 或早先的 404 结果，页面上看起来就跟没升级一样；现在都带上 `?v=1.1.40`，升级后刷新即生效 |
 | 1.1.39 | **状态 → 概览仪表盘**：原生「系统 / 内存 / 存储 / 网络」四张卡换成自建 `#ov-dash`（磁贴 + 双列键值表 + 三栏硬件/转发/服务卡 + 内存·存储·接口细分），每 5s 自行取数重绘（首轮 1.2s 补采一次让速率立刻出来）；取数走新增只读 rpcd 脚本 `luci.pulse_ov`（CPU 主频/调频/指令集、hwmon+thermal、RAPL、conntrack、各网卡计数、上游网卡驱动/卸载/RSS、fw4/Flow Offloading/Packet Steering、已启用服务运行状态），其余用 `luci` / `luci-rpc` / `network.interface` 现成只读接口，模板已同步补 ACL；隐藏旧卡用 `.ov-hide` 类（不能改内联样式，原生 5s 重绘会清掉）；自建卡片带可记忆的「隐藏 / 显示」按钮；无传感器的 QEMU/armsr 上自动退化为 CPU 使用率磁贴与「—」占位，x86 软路由上会多出温度·功耗、主频、RAPL 与网卡卸载几行 |
