@@ -4765,3 +4765,338 @@ tr.pulse-bg-fixed .pulse-bg-thumb {
 		inset 0 0 0 2px rgba(62, 226, 180, .85),
 		0 0 14px rgba(62, 226, 180, .28);
 }
+
+/* ==========================================================================
+   1.1.39：状态 → 概览 仪表盘（ov-dash.js 注入）
+   磁贴 / 双列键值表 / 三栏卡 / 进度条 / 服务矩阵，全部沿用本主题的深色玻璃配色
+   ========================================================================== */
+
+.ov-hide { display: none !important; }
+
+#ov-dash { margin: 0 0 18px; }
+
+/* ---------- 指标磁贴 ---------- */
+
+.ov-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(188px, 1fr));
+	gap: 12px;
+	margin: 6px 0 14px;
+}
+
+.ov-tile {
+	position: relative;
+	min-width: 0;
+	padding: 11px 14px 10px 17px;
+	border-radius: 14px;
+	background:
+		linear-gradient(160deg, rgba(255, 255, 255, .09) 0%, rgba(255, 255, 255, .01) 58%),
+		rgba(4, 20, 28, .52);
+	border: 1px solid rgba(255, 255, 255, .13);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+	overflow: hidden;
+}
+
+.ov-tile::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 12px;
+	bottom: 12px;
+	width: 3px;
+	border-radius: 0 3px 3px 0;
+	background: var(--pl-mint);
+	box-shadow: 0 0 10px rgba(62, 226, 180, .45);
+}
+
+.ov-tile:nth-child(5n + 2)::before { background: var(--pl-lav); box-shadow: 0 0 10px rgba(169, 139, 250, .45); }
+.ov-tile:nth-child(5n + 3)::before { background: var(--pl-sky); box-shadow: 0 0 10px rgba(94, 200, 232, .45); }
+.ov-tile:nth-child(5n + 4)::before { background: var(--pl-amber); box-shadow: 0 0 10px rgba(246, 185, 92, .45); }
+.ov-tile:nth-child(5n + 5)::before { background: var(--pl-rose); box-shadow: 0 0 10px rgba(244, 118, 142, .45); }
+
+.ov-tile-h {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-width: 0;
+	font-size: 12.5px;
+	color: rgba(219, 233, 239, .78);
+}
+
+.ov-tt {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.ov-ico { width: 14px; height: 14px; flex: 0 0 14px; opacity: .92; }
+
+.ov-pill {
+	display: inline-flex;
+	align-items: center;
+	flex: 0 0 auto;
+	padding: 3px 9px;
+	border-radius: 999px;
+	font-size: 11px;
+	line-height: 1.25;
+	white-space: nowrap;
+	color: #dbe9ef;
+	background: rgba(255, 255, 255, .07);
+	border: 1px solid rgba(255, 255, 255, .16);
+}
+.ov-pill.ok { color: #8ff0d2; background: rgba(62, 226, 180, .14); border-color: rgba(62, 226, 180, .38); }
+.ov-pill.info { color: #a7e6f7; background: rgba(94, 200, 232, .14); border-color: rgba(94, 200, 232, .38); }
+.ov-pill.warn { color: #ffd390; background: rgba(246, 185, 92, .15); border-color: rgba(246, 185, 92, .42); }
+.ov-pill.bad { color: #ffa3b5; background: rgba(244, 118, 142, .16); border-color: rgba(244, 118, 142, .46); }
+.ov-pill.muted { color: rgba(219, 233, 239, .62); background: rgba(255, 255, 255, .04); }
+
+.ov-tile-v {
+	margin-top: 5px;
+	font-size: 21px;
+	font-weight: 700;
+	line-height: 1.3;
+	color: #ffffff;
+	letter-spacing: .01em;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.ov-tile-v small { font-size: .6em; font-weight: 600; opacity: .78; letter-spacing: 0; }
+.ov-tile-v em { font-style: normal; font-size: .82em; font-weight: 700; opacity: .9; margin-right: 1px; }
+
+.ov-tile-s {
+	margin-top: 2px;
+	font-size: 12px;
+	color: rgba(219, 233, 239, .68);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* ---------- 双列键值表 ---------- */
+
+.ov-kv {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	margin: 0 0 10px;
+	border-top: 1px solid rgba(255, 255, 255, .08);
+	border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+
+.ov-kvi {
+	display: grid;
+	grid-template-columns: 96px minmax(0, 1fr);
+	align-items: baseline;
+	gap: 10px;
+	min-width: 0;
+	padding: 8px 4px;
+	border-bottom: 1px solid rgba(255, 255, 255, .055);
+}
+.ov-kvi:nth-child(odd) { padding-right: 18px; border-right: 1px solid rgba(255, 255, 255, .07); }
+.ov-kvi:nth-child(even) { padding-left: 18px; }
+.ov-kvi:nth-last-child(-n + 2) { border-bottom: 0; }
+
+.ov-kvl { font-size: 13px; color: rgba(219, 233, 239, .62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-kvv { font-size: 13.5px; color: var(--pl-ink); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+
+/* ---------- 卡底说明 + 按钮 ---------- */
+
+.ov-foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+}
+.ov-note { font-size: 12px; color: rgba(219, 233, 239, .5); }
+.ov-act { display: inline-flex; gap: 8px; }
+.ov-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 5px 13px;
+	border-radius: 999px;
+	font: inherit;
+	font-size: 12.5px;
+	line-height: 1.4;
+	color: #c9eee6 !important;
+	text-decoration: none !important;
+	background: rgba(62, 226, 180, .10);
+	border: 1px solid rgba(62, 226, 180, .32);
+	cursor: pointer;
+	transition: background .15s ease;
+}
+.ov-btn:hover { background: rgba(62, 226, 180, .20); color: #eafff8 !important; }
+
+/* ---------- 三栏卡 ---------- */
+
+.ov-cols {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 20px;
+}
+.ov-col { min-width: 0; }
+
+.ov-colh {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin: 0 0 10px;
+	padding: 0 0 8px;
+	border-bottom: 1px dashed rgba(255, 255, 255, .13);
+}
+.ov-colt {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	min-width: 0;
+	font-size: 14.5px;
+	font-weight: 700;
+	color: #ffffff;
+	letter-spacing: .01em;
+}
+.ov-colt::before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	flex: 0 0 6px;
+	border-radius: 50%;
+	background: var(--pl-mint);
+	box-shadow: 0 0 0 3px rgba(62, 226, 180, .14);
+}
+
+/* ---------- 进度条行 ---------- */
+
+.ov-bar { margin: 0 0 9px; }
+.ov-bar-t {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: 4px;
+	font-size: 12.5px;
+	color: rgba(219, 233, 239, .76);
+}
+.ov-bar-t span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-bar-t b { flex: 0 0 auto; font-weight: 600; color: #eef8fc; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ov-track { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .09); overflow: hidden; }
+.ov-fill { display: block; height: 100%; min-width: 2px; border-radius: 999px; background: var(--pl-grad); }
+.ov-fill.ok { background: linear-gradient(90deg, #1fb9c9, #3ee2b4); }
+.ov-fill.info { background: linear-gradient(90deg, #2f93c7, #5ec8e8); }
+.ov-fill.warn { background: linear-gradient(90deg, #d9953f, #f6b95c); }
+.ov-fill.bad { background: linear-gradient(90deg, #d84f6a, #f4768e); }
+
+/* ---------- 键值行 ---------- */
+
+.ov-lines { margin: 4px 0 0; }
+.ov-line {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 14px;
+	padding: 6px 0;
+	border-bottom: 1px solid rgba(255, 255, 255, .05);
+	font-size: 13px;
+}
+.ov-line:last-child { border-bottom: 0; }
+.ov-line .k { flex: 0 0 auto; color: rgba(219, 233, 239, .62); white-space: nowrap; }
+.ov-line .v { min-width: 0; color: var(--pl-ink); text-align: right; font-variant-numeric: tabular-nums; word-break: break-word; }
+
+/* ---------- 指令集 chips ---------- */
+
+.ov-chips-k { margin: 8px 0 6px; font-size: 12.5px; color: rgba(219, 233, 239, .62); }
+.ov-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.ov-chip {
+	padding: 2px 8px;
+	border-radius: 7px;
+	font-size: 11.5px;
+	line-height: 1.5;
+	color: #d8f0ea;
+	background: rgba(255, 255, 255, .06);
+	border: 1px solid rgba(255, 255, 255, .13);
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* ---------- 服务运行矩阵 ---------- */
+
+.ov-svcs {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	margin: 0 0 10px;
+}
+.ov-svc {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	min-width: 0;
+	padding: 7px 10px;
+	border-radius: 11px;
+	background: rgba(4, 20, 28, .42);
+	border: 1px solid rgba(255, 255, 255, .10);
+}
+.ov-svc .dot {
+	width: 7px;
+	height: 7px;
+	flex: 0 0 7px;
+	margin-top: 5px;
+	border-radius: 50%;
+	background: var(--pl-mint);
+	box-shadow: 0 0 0 3px rgba(62, 226, 180, .16);
+}
+.ov-svc.down .dot { background: var(--pl-rose); box-shadow: 0 0 0 3px rgba(244, 118, 142, .15); }
+.ov-svc .tx { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.ov-svc .nm { font-size: 13px; font-weight: 650; color: var(--pl-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-svc .st { font-size: 11.5px; color: rgba(219, 233, 239, .6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- 窄屏 ---------- */
+
+@media (max-width: 1180px) {
+	.ov-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 860px) {
+	.ov-cols { grid-template-columns: 1fr; }
+	.ov-kv { grid-template-columns: 1fr; }
+	.ov-kvi:nth-child(odd) { padding-right: 4px; border-right: 0; }
+	.ov-kvi:nth-child(even) { padding-left: 4px; }
+	.ov-kvi:nth-last-child(-n + 2) { border-bottom: 1px solid rgba(255, 255, 255, .055); }
+	.ov-kvi:last-child { border-bottom: 0; }
+}
+
+/* ---------- 自建卡片的标题行 + 隐藏/显示 ---------- */
+
+.ov-sec .ov-sech {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+.ov-sbody { min-width: 0; }
+.ov-folded .ov-sbody { display: none; }
+
+.ov-hbtn {
+	flex: 0 0 auto;
+	padding: 3px 12px;
+	border-radius: 999px;
+	font: inherit;
+	font-size: 12px;
+	line-height: 1.5;
+	color: rgba(219, 233, 239, .8);
+	background: rgba(255, 255, 255, .05);
+	border: 1px solid rgba(255, 255, 255, .16);
+	cursor: pointer;
+	transition: background .15s ease, color .15s ease;
+}
+.ov-hbtn:hover { background: rgba(255, 255, 255, .12); color: #ffffff; }
+
+/* 右下角是主题原有的轮询状态胶囊（pulse-topbar），概览页把它压暗，不抢内容 */
+body.ov-on .pulse-topbar { opacity: .5; transition: opacity .2s ease; }
+body.ov-on .pulse-topbar:hover { opacity: 1; }

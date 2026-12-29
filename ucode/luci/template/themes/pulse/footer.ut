@@ -15,6 +15,7 @@
 			</div>
 		</div>
 		<script src="{{ media }}/pulse-dom.js"></script>
+		<script src="{{ media }}/ov-dash.js"></script>
 		<script>L.require('menu-pulse')</script>
 		{% endif %}
 	</body>
