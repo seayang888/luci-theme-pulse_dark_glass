@@ -28,7 +28,7 @@
 
 <table>
 <tr>
-<td width="50%"><img src="docs/dashboard.jpg" alt="概览"><br><sub><b>状态 → 概览</b>：系统/内存/存储各自成玻璃卡，折叠按钮收在卡片右上</sub></td>
+<td width="50%"><img src="docs/dashboard.jpg" alt="概览"><br><sub><b>状态 → 概览</b>：指标磁贴 + 双列键值表 + 三栏硬件/转发/服务卡，1.1.39 起的新仪表盘</sub></td>
 <td width="50%"><img src="docs/realtime.jpg" alt="实时信息"><br><sub><b>状态 → 实时信息</b>：负载曲线用深底图卡，图例数值放在卡内表格里</sub></td>
 </tr>
 <tr>
