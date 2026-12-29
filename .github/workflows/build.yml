@@ -127,6 +127,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: luci-theme-pulse-ipk
@@ -141,8 +142,38 @@ jobs:
           cp "$(ls dist/luci-theme-pulse_*_all.ipk | grep -v nobg)" dist/luci-theme-pulse_all.ipk
           cp "$(ls dist/luci-theme-pulse-*-r1.apk | grep -v nobg)" dist/luci-theme-pulse.apk
           ls -l dist
+      - name: Build release notes from README
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          row="$(grep -E "^\| ${ver} \|" README.md | head -n1 || true)"
+          {
+            echo "### 变更"
+            echo
+            if [ -n "$row" ]; then
+              printf '%s\n' "$row" | sed -E 's/^\| *[^|]* *\| *(.*) *\|$/\1/; s/ +$//'
+            else
+              echo "见 README 的版本说明。"
+            fi
+            echo
+            echo "### 安装"
+            echo
+            echo "OpenWrt / ImmortalWrt 25.x（apk）："
+            echo '```sh'
+            echo "apk add --allow-untrusted luci-theme-pulse-${ver}-r1.apk"
+            echo '```'
+            echo
+            echo "23.05 / 24.10（opkg）："
+            echo '```sh'
+            echo "opkg install luci-theme-pulse_${ver}-r1_all.ipk"
+            echo '```'
+            echo
+            echo "另附不含底图的精简版 luci-theme-pulse-${ver}-r1-nobg.apk 与 luci-theme-pulse_${ver}-r1_all-nobg.ipk：装完自行放一张 bg.webp 到 /www/luci-static/pulse/bg.webp，或在「系统 → 壁纸 · Pulse」页上传。"
+            echo '升级后如果界面还是旧样式，浏览器 Ctrl + F5 强刷一次；1.1.40 起静态资源带 ?v= 版本参数，正常刷新即可生效。'
+          } > NOTES.md
+          cat NOTES.md
       - uses: softprops/action-gh-release@v2
         with:
+          body_path: NOTES.md
           files: |
             dist/*.ipk
             dist/*.apk
