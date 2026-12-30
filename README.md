@@ -77,7 +77,7 @@ opkg install /tmp/luci-theme-pulse_1.1.43-r1_all.ipk
 | 包 | 体积 | 说明 |
 | --- | --- | --- |
 | `luci-theme-pulse-1.1.43-r1.apk` | **约 253 KB** | 含 `bg.webp`（2048×1152，188 KB） |
-| `luci-theme-pulse_1.1.43-r1_all.ipk` | **254,170 B** | 同上，opkg 版本 |
+| `luci-theme-pulse_1.1.43-r1_all.ipk` | **254,350 B** | 同上，opkg 版本 |
 | `luci-theme-pulse-1.1.43-r1-nobg.apk` | **约 63 KB** | **不含底图**，装完自己放图 |
 | `luci-theme-pulse_1.1.43-r1_all-nobg.ipk` | **约 64 KB** | 同上，opkg 版本 |
 
