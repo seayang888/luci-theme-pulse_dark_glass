@@ -111,6 +111,27 @@ function pulse_icon(ctx) {
 	return EMOJI_KEYS[raw] || 'doc';
 }
 
+/*
+ * 记录用户展开过的分组：换页刷新后保持展开，直到用户自己点根目录收起。
+ * 存的是 level-0 分组节点名（如 status / network），读写都做异常兜底。
+ */
+const PULSE_OPEN_KEY = 'pulse-menu-open';
+
+function pulse_open_groups() {
+	try {
+		const v = JSON.parse(localStorage.getItem(PULSE_OPEN_KEY) || '[]');
+		return Array.isArray(v) ? v.map(String) : [];
+	} catch (e) {
+		return [];
+	}
+}
+
+function pulse_save_open_groups(list) {
+	try {
+		localStorage.setItem(PULSE_OPEN_KEY, JSON.stringify(list));
+	} catch (e) {}
+}
+
 function pulse_emoji(ctx) {
 	const path = ctx.path || '';
 	const name = ctx.name || '';
@@ -263,20 +284,32 @@ return baseclass.extend({
 				if (hasSub) {
 					head.addEventListener('click', function(ev) {
 						ev.preventDefault();
-						this.parentNode.classList.toggle('open');
+						const grp = this.parentNode, key = grp.getAttribute('data-group');
+						grp.classList.toggle('open');
+						let list = pulse_open_groups();
+						if (grp.classList.contains('open')) {
+							if (list.indexOf(key) < 0)
+								list.push(key);
+						}
+						else {
+							list = list.filter((k) => k !== key);
+						}
+						pulse_save_open_groups(list);
 					});
 				}
 
 				const cls = ['pulse-group'];
 				if (isActive)
 					cls.push('active');
-				/* 默认全部折叠：点分组标题（.pulse-group-h）才展开，当前页写在标题后缀里 */
+				/* 默认折叠；用户展开过的分组记在 localStorage，换页后保持展开 */
+				if (hasSub && pulse_open_groups().indexOf(child.name) >= 0)
+					cls.push('open');
 
 				const parts = [ head ];
 				if (hasSub)
 					parts.push(sub);
 
-				ul.appendChild(E('li', { 'class': cls.join(' ') }, parts));
+				ul.appendChild(E('li', { 'class': cls.join(' '), 'data-group': child.name }, parts));
 			}
 			else {
 				const kids = [];

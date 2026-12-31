@@ -14,9 +14,9 @@
 				</footer>
 			</div>
 		</div>
-		<script src="{{ media }}/pulse-dom.js?v=1.1.44"></script>
-		<script src="{{ media }}/ov-dash.js?v=1.1.44"></script>
-		<script>(function(){ var r = L.env.resource_version; L.env.resource_version = '1.1.44'; var p = L.require('menu-pulse'); L.env.resource_version = r; window.__pulseMenuReady = p; })();</script>
+		<script src="{{ media }}/pulse-dom.js?v=1.1.45"></script>
+		<script src="{{ media }}/ov-dash.js?v=1.1.45"></script>
+		<script>(function(){ var r = L.env.resource_version; L.env.resource_version = '1.1.45'; var p = L.require('menu-pulse'); L.env.resource_version = r; window.__pulseMenuReady = p; })();</script>
 		{% endif %}
 	</body>
 </html>

@@ -61,13 +61,13 @@
 OpenWrt 25.x / ImmortalWrt 25.x（apk）：
 
 ```sh
-apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.44-r1.apk
+apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.45-r1.apk
 ```
 
 23.05 / 24.10（opkg）：
 
 ```sh
-opkg install /tmp/luci-theme-pulse_1.1.44-r1_all.ipk
+opkg install /tmp/luci-theme-pulse_1.1.45-r1_all.ipk
 ```
 
 ### 关于安装包体积：包内含一张底图
@@ -76,16 +76,16 @@ opkg install /tmp/luci-theme-pulse_1.1.44-r1_all.ipk
 
 | 包 | 体积 | 说明 |
 | --- | --- | --- |
-| `luci-theme-pulse-1.1.44-r1.apk` | **约 253 KB** | 含 `bg.webp`（2048×1152，188 KB） |
-| `luci-theme-pulse_1.1.44-r1_all.ipk` | **254,418 B** | 同上，opkg 版本 |
-| `luci-theme-pulse-1.1.44-r1-nobg.apk` | **约 63 KB** | **不含底图**，装完自己放图 |
-| `luci-theme-pulse_1.1.44-r1_all-nobg.ipk` | **约 64 KB** | 同上，opkg 版本 |
+| `luci-theme-pulse-1.1.45-r1.apk` | **约 253 KB** | 含 `bg.webp`（2048×1152，188 KB） |
+| `luci-theme-pulse_1.1.45-r1_all.ipk` | **254,418 B** | 同上，opkg 版本 |
+| `luci-theme-pulse-1.1.45-r1-nobg.apk` | **约 63 KB** | **不含底图**，装完自己放图 |
+| `luci-theme-pulse_1.1.45-r1_all-nobg.ipk` | **约 64 KB** | 同上，opkg 版本 |
 
 也就是说 **253 KB 里有 188 KB 是那张海面照片**，主题本体（CSS / JS / 图标 / 壁纸设置页 / 概览仪表盘）一共 65 KB 左右。
 嫌包大、或者想用自己的图，装带 `-nobg` 的精简版：
 
 ```sh
-apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.44-r1-nobg.apk
+apk add --allow-untrusted /tmp/luci-theme-pulse-1.1.45-r1-nobg.apk
 ```
 
 装完到「系统 → 主题壁纸」上传自己的图就行（见下节），也可以 scp 或直接覆盖
@@ -178,6 +178,7 @@ docs/       README 用截图
 | 1.1.31 | 页面顶部页签条（系统日志 / 文件管理器）统一成深玻璃条 + 白胶囊 |
 | 1.1.32 | 侧栏字号整体 +0.5px（分组 14.5 / 一级 14 / 二级 13.5），长菜单名不截断 |
 | 1.1.33 | 修「保存并应用」下拉按钮：深底/薄荷字只留在展开列表里，收起时文字不再被裁、箭头不再压字；计划任务空文本域限高（42vh）+ 可手动拉伸 |
+| 1.1.45 | **目录树展开记忆**：点开的分组状态记到 localStorage，点里面任意子页面刷新跳转后仍保持展开，只有再点一次根目录标题才收起；默认仍是全部折叠 |
 | 1.1.44 | **左侧目录树改造**：根目录（分组标题）文字改为偏暗的钢青色，展开后的子目录项是近白色，父级与子项一眼可分；默认全部折叠，点分组标题才展开（当前页仍以「状态 - 概览」这类后缀写在标题上）；菜单脚本 menu-pulse.js 改用主题版本号做缓存参数，升级后不再吃到浏览器里的旧菜单 JS |
 | 1.1.43 | **修「刚登录时的概览还是旧版式，点一下菜单再回来才变新仪表盘」**：登录后第一屏落在 `/cgi-bin/luci/`（LuCI 根路径默认就是概览），而 `ov-dash.js` 之前只认 `/status/overview` 路径，直接提前退出；现在两种路径都识别，登录后首屏即渲染新仪表盘 |
 | 1.1.42 | **登录页竖栏更透**：左侧磨砂竖栏底色不透明度从 .42/.58 降到 .16/.30，天空和海面能更明显地透出来，卡片与文字对比度不变 |
