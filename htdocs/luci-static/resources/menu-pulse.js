@@ -270,9 +270,7 @@ return baseclass.extend({
 				const cls = ['pulse-group'];
 				if (isActive)
 					cls.push('active');
-				/* Pulse：侧栏默认全展开，分组标题当小节标签用 */
-				if (hasSub)
-					cls.push('open');
+				/* 默认全部折叠：点分组标题（.pulse-group-h）才展开，当前页写在标题后缀里 */
 
 				const parts = [ head ];
 				if (hasSub)
